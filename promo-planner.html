@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102a43">
+<title>BentaKit — Promo Planner</title>
+<style>
+:root{--navy:#102a43;--teal:#2a9d8f;--ink:#183247;--muted:#627d8d;--bg:#f3f7f9;--line:#dce6eb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(120deg,var(--navy),#176b87);color:white;padding:22px max(18px,calc((100% - 850px)/2)) 26px}
+.brand{font-size:13px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#b9e6e4}
+h1{font-size:clamp(27px,5vw,38px);line-height:1.1;margin:8px 0}.sub{color:#d8e9ef;max-width:650px;margin:0}
+main{max-width:850px;margin:auto;padding:18px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 3px 12px #16324a0a}
+h2{margin:0 0 12px;color:var(--navy);font-size:20px}
+label{display:block;font-size:13px;font-weight:700;color:#456174;margin:10px 0 5px}
+input{width:100%;padding:11px 12px;border:1px solid #cbd9e0;border-radius:10px;font:inherit;color:var(--ink);background:white}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:11px;padding:10px 14px;font-weight:700;cursor:pointer;background:var(--teal);color:white;margin-top:12px}
+.secondary{background:#e8f0f3;color:var(--navy)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.stat{padding:12px;border-radius:12px;background:#edf5f6}.stat small{display:block;color:var(--muted);font-weight:700}.stat strong{font-size:20px;color:var(--navy);overflow-wrap:anywhere}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+.result{padding:12px;border-radius:12px;background:#edf5f6;margin-top:12px}
+.saved{padding:10px 0;border-bottom:1px solid var(--line)}.saved:last-child{border:0}
+@media(max-width:650px){.grid{grid-template-columns:1fr}main{padding:13px}}
+</style>
+</head>
+<body>
+<header><div class="brand">BentaKit · Seller toolkit</div><h1>Plan promos without losing profit.</h1><p class="sub">Estimate your discounted selling price, fees, net profit, margin, and maximum safe discount.</p></header>
+<main>
+<div class="grid">
+<section class="card">
+<h2>Promo details</h2>
+<label for="name">Product name (optional)</label><input id="name" maxlength="70" placeholder="e.g. Stainless steel tumbler">
+<div class="row">
+<div><label for="price">Regular selling price (₱)</label><input id="price" type="number" min="0" step=".01" value="199"></div>
+<div><label for="discount">Discount (%)</label><input id="discount" type="number" min="0" max="100" step=".1" value="10"></div>
+</div>
+<div class="row">
+<div><label for="cost">Product cost (₱)</label><input id="cost" type="number" min="0" step=".01" value="120"></div>
+<div><label for="fee">Marketplace fees (%)</label><input id="fee" type="number" min="0" max="99.99" step=".01" value="8"></div>
+</div>
+<div class="row">
+<div><label for="fixed">Fixed fees per order (₱)</label><input id="fixed" type="number" min="0" step=".01" value="5"></div>
+<div><label for="shipping">Shipping subsidy (₱)</label><input id="shipping" type="number" min="0" step=".01" value="10"></div>
+</div>
+<div class="row">
+<div><label for="ads">Ads cost per order (₱)</label><input id="ads" type="number" min="0" step=".01" value="8"></div>
+<div><label for="returns">Returns allowance (₱)</label><input id="returns" type="number" min="0" step=".01" value="3"></div>
+</div>
+<div class="row">
+<div><label for="target">Target net margin (%)</label><input id="target" type="number" min="0" max="99" step=".1" value="10"></div>
+<div><label for="currency">Currency</label><input id="currency" value="PHP (₱)" disabled></div>
+</div>
+<button id="calculate">Calculate promo</button>
+<p class="note">Use the actual fee rate shown in your seller account. Fee structures differ by marketplace, category, campaign, and seller program.</p>
+</section>
+<section class="card">
+<h2>Promo results</h2>
+<div class="stats">
+<div class="stat"><small>Promo selling price</small><strong id="promo">₱0.00</strong></div>
+<div class="stat"><small>Net profit / order</small><strong id="profit">₱0.00</strong></div>
+<div class="stat"><small>Net margin</small><strong id="margin">0.00%</strong></div>
+<div class="stat"><small>Break-even price before discount</small><strong id="breakEven">₱0.00</strong></div>
+<div class="stat"><small>Maximum discount for target margin</small><strong id="maxDiscount">0.00%</strong></div>
+<div class="stat"><small>Profit status</small><strong id="status">—</strong></div>
+</div>
+<div class="result" id="explain" aria-live="polite">Enter your numbers and calculate.</div>
+<button class="secondary" id="save">Save this plan on this device</button>
+<button class="secondary" id="export">Export saved plans (JSON)</button>
+<p class="note">Saved plans stay in this browser on this device. Export a backup before clearing browser data. This tool is an estimate, not a guarantee of actual marketplace payouts.</p>
+</section>
+</div>
+<section class="card" style="margin-top:14px">
+<h2>Saved promo plans</h2><div id="saved"><p class="note">No saved plans yet.</p></div>
+</section>
+<p class="note"><a href="/">← Back to BentaKit home</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'₱'+(Number.isFinite(n)?n:0).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+let last=null;
+function num(id){return Math.max(0,Number($(id).value)||0)}
+function calculate(){
+ const price=num('price'),d=Math.min(100,num('discount'))/100,cost=num('cost'),fee=Math.min(99.99,num('fee'))/100;
+ const fixed=num('fixed'),shipping=num('shipping'),ads=num('ads'),returns=num('returns'),target=Math.min(99,num('target'))/100;
+ const promo=price*(1-d),variableFee=promo*fee,profit=promo-variableFee-cost-fixed-shipping-ads-returns;
+ const margin=promo>0?profit/promo*100:0;
+ const baseCost=cost+fixed+shipping+ads+returns;
+ const breakEven=(1-fee)>0?baseCost/(1-fee):NaN;
+ const maxPromo=(1-fee-target)>0?baseCost/(1-fee-target):NaN;
+ const maxDiscount=price>0&&Number.isFinite(maxPromo)?Math.max(0,Math.min(100,(1-maxPromo/price)*100)):0;
+ last={name:$('name').value.trim(),price,discount:d*100,cost,fee:fee*100,fixed,shipping,ads,returns,target:target*100,promo,profit,margin,breakEven,maxDiscount};
+ $('promo').textContent=money(promo);$('profit').textContent=money(profit);$('margin').textContent=margin.toFixed(2)+'%';
+ $('breakEven').textContent=Number.isFinite(breakEven)?money(breakEven):'—';
+ $('maxDiscount').textContent=maxDiscount.toFixed(2)+'%';
+ $('status').textContent=profit>0?'Profitable':profit===0?'Break-even':'Loss';
+ $('explain').textContent=`${last.name||'This product'}: after estimated marketplace fees and all entered per-order costs, this promo gives ${money(profit)} net profit per order. ${margin>=target*100?'It meets':'It does not meet'} your ${target*100}% target margin.`;
+}
+$('calculate').onclick=calculate;
+['price','discount','cost','fee','fixed','shipping','ads','returns','target','name'].forEach(id=>$(id).addEventListener('input',calculate));
+const KEY='bentakit_promo_plans_v1';let plans=[];try{plans=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+function render(){ $('saved').innerHTML='';if(!plans.length){$('saved').innerHTML='<p class="note">No saved plans yet.</p>';return}
+ plans.forEach((p,i)=>{let div=document.createElement('div');div.className='saved';let b=document.createElement('strong');b.textContent=(p.name||'Unnamed product')+' — '+money(p.promo);let s=document.createElement('div');s.className='note';s.textContent='Discount '+p.discount.toFixed(1)+'% · Profit '+money(p.profit)+' · Margin '+p.margin.toFixed(2)+'%';let del=document.createElement('button');del.className='secondary';del.textContent='Delete';del.onclick=()=>{plans.splice(i,1);persist()};div.append(b,s,del);$('saved').append(div)})}
+function persist(){localStorage.setItem(KEY,JSON.stringify(plans));render()}
+$('save').onclick=()=>{if(!last)calculate();if(plans.length>=30){alert('You have reached the 30-plan limit. Export your plans or delete an old plan.');return}plans.unshift({...last,savedAt:new Date().toISOString()});persist();alert('Promo plan saved on this device.')};
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify({app:'BentaKit Promo Planner',version:1,plans},null,2)],{type:'application/json'});let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='bentakit-promo-plans.json';a.click();URL.revokeObjectURL(url)};
+calculate();render();
+</script>
+</body></html>
